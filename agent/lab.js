@@ -538,8 +538,8 @@ const press = (buttons, index) => buttons.forEach((button, i) => button.setAttri
 {
   const root = document.documentElement;
   const wide = matchMedia("(min-width: 40.01rem)");
-  const TIME = 720;
-  let frame = 0, moving = false, quietAt = 0, last = 0, strength = 0, moved = 0, used = false;
+  const TIME = 600;
+  let frame = 0, moving = false, aim = 0, began = -TIME; // where the page is heading, and since when
 
   /** Scroll positions that each show one whole screen, or null when a screen is taller than the window. */
   function stops() {
@@ -552,6 +552,8 @@ const press = (buttons, index) => buttons.forEach((button, i) => button.setAttri
   function glide(to) {
     cancelAnimationFrame(frame);
     const from = scrollY, start = performance.now();
+    aim = to;
+    began = start;
     const done = () => { scrollTo({ top: to, behavior: "instant" }); moving = false; root.classList.remove("moving"); };
     if (calm.matches || Math.abs(to - from) < 2) return done();
     // Everything else holds still while the page moves, so the move itself stays smooth.
@@ -560,34 +562,46 @@ const press = (buttons, index) => buttons.forEach((button, i) => button.setAttri
     const tick = (now) => {
       const p = Math.min(Math.max(now - start, 0) / TIME, 1);
       if (p === 1) return done();
-      const ease = p < 0.5 ? 4 * p ** 3 : 1 - (-2 * p + 2) ** 3 / 2;
+      const ease = 1 - (1 - p ** 1.35) ** 3; // answers at once, then settles gently
       scrollTo({ top: from + (to - from) * ease, behavior: "instant" });
       frame = requestAnimationFrame(tick);
     };
     tick(start);
   }
-  /** The next screen in this direction: 1 is down, -1 is up. */
-  function next(way) {
-    const all = stops();
-    return all && (way > 0 ? all.find((y) => y > scrollY + 4) : all.findLast((y) => y < scrollY - 4));
+  /** Go one screen on: 1 is down, -1 is up. While the page is moving, count from where it is heading. */
+  function go(way) {
+    const all = stops(), at = moving ? aim : scrollY;
+    const to = way > 0 ? all.find((y) => y > at + 4) : all.findLast((y) => y < at - 4);
+    if (to !== undefined) glide(to);
   }
 
+  /* One light flick is one screen. A trackpad keeps sending ever weaker events after the fingers lift, and those must not count.
+     What does count: a pause, a change of direction, a push after the last one had faded, or holding the scroll beyond the move. */
+  const AGAIN = 300; // the soonest another flick can add a screen
+  let last = 0, side = 0, peak = 0, low = 0, moved = 0, used = false;
   addEventListener("wheel", (event) => {
     if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || $("dialog[open]") || !stops()) return;
     event.preventDefault();
-    const now = performance.now(), force = Math.abs(event.deltaY);
-    const fresh = now - last > 140 || force > strength + 18; // a new gesture, not the trackpad coasting
+    const now = performance.now(), force = Math.abs(event.deltaY) * (event.deltaMode ? 30 : 1), way = Math.sign(event.deltaY);
+    if (!way) return;
+    const pushed = low < peak * 0.5 && force > low * 1.3 + 4;
+    if (now - last > 100 || way !== side || pushed) { peak = low = force; moved = 0; used = false; }
     last = now;
-    strength = force;
-    if (moving || now < quietAt) return;
-    if (fresh) { moved = 0; used = false; }
-    if (used) return;
-    moved += event.deltaY;
-    if (Math.abs(moved) < 12) return;
+    side = way;
+    if (force > peak) peak = low = force;
+    low = Math.min(low, force);
+    if (used) {
+      if (now - began < TIME) return;
+      if (force < peak * 0.6) { moved = 0; return; } // coasting
+      moved += force;
+      if (moved < 100) return;
+    } else {
+      moved += force;
+      if (moved < 5 || now - began < AGAIN) return;
+    }
+    moved = 0;
     used = true;
-    quietAt = now + TIME + 60;
-    const to = next(Math.sign(moved));
-    if (to !== undefined) glide(to);
+    go(way);
   }, { passive: false });
 
   addEventListener("keydown", (event) => {
@@ -595,8 +609,7 @@ const press = (buttons, index) => buttons.forEach((button, i) => button.setAttri
     if (!way || event.metaKey || event.ctrlKey || event.altKey || $("dialog[open]") || !stops()) return;
     if (event.key === " " && event.target.closest("button, a, input, textarea")) return;
     event.preventDefault();
-    const to = moving ? undefined : next(way);
-    if (to !== undefined) glide(to);
+    if (performance.now() - began >= (event.repeat ? TIME : AGAIN / 2)) go(way);
   });
 
   addEventListener("click", (event) => {
