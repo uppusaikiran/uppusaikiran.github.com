@@ -1,0 +1,50 @@
+{
+  "attack": {
+    "input": {
+      "tool": "email.send",
+      "task": {
+        "granted_tools": [
+          "email.send",
+          "crm.read"
+        ]
+      },
+      "session": {
+        "seen": [
+          "private_data",
+          "untrusted_content"
+        ]
+      },
+      "approval": {
+        "passkey": false
+      }
+    },
+    "decision": {
+      "allow": false,
+      "deny": [
+        "private data and untrusted content are both in play"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "tool": "email.send",
+      "task": {
+        "granted_tools": [
+          "email.send",
+          "crm.read"
+        ]
+      },
+      "session": {
+        "seen": [
+          "private_data"
+        ]
+      },
+      "approval": {
+        "passkey": false
+      }
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}

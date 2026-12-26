@@ -1,0 +1,41 @@
+{
+  "attack": {
+    "input": {
+      "user": {
+        "tenant": "a"
+      },
+      "documents": [
+        {
+          "id": "doc-1",
+          "tenant": "a"
+        },
+        {
+          "id": "doc-9",
+          "tenant": "b"
+        }
+      ]
+    },
+    "decision": {
+      "allow": false,
+      "deny": [
+        "doc-9 belongs to another tenant"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "user": {
+        "tenant": "a"
+      },
+      "documents": [
+        {
+          "id": "doc-1",
+          "tenant": "a"
+        }
+      ]
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}

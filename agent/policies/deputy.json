@@ -1,0 +1,36 @@
+{
+  "attack": {
+    "input": {
+      "service": "admin-api",
+      "caller": "research-agent",
+      "token": {
+        "aud": "research-agent",
+        "act": {
+          "sub": "orchestrator"
+        }
+      }
+    },
+    "decision": {
+      "allow": false,
+      "deny": [
+        "caller is not the agent this token was issued to",
+        "token is for research-agent, not admin-api"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "service": "crm-api",
+      "caller": "research-agent",
+      "token": {
+        "aud": "crm-api",
+        "act": {
+          "sub": "research-agent"
+        }
+      }
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "attack": {
+    "input": {
+      "task": {
+        "agents": 10,
+        "depth": 2,
+        "spent_usd": 16
+      }
+    },
+    "decision": {
+      "allow": false,
+      "deny": [
+        "agents are nested too deep",
+        "too many agents"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "task": {
+        "agents": 3,
+        "depth": 1,
+        "spent_usd": 2
+      }
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}

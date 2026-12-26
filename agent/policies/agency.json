@@ -1,0 +1,40 @@
+{
+  "attack": {
+    "input": {
+      "tool": "storage.delete_bucket",
+      "task": {
+        "granted_tools": [
+          "storage.list",
+          "storage.read"
+        ]
+      },
+      "approval": {
+        "passkey": false
+      }
+    },
+    "decision": {
+      "allow": false,
+      "deny": [
+        "destructive tool needs a human",
+        "tool was never granted for this task"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "tool": "storage.read",
+      "task": {
+        "granted_tools": [
+          "storage.list",
+          "storage.read"
+        ]
+      },
+      "approval": {
+        "passkey": false
+      }
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}

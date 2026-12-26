@@ -1,0 +1,45 @@
+{
+  "attack": {
+    "input": {
+      "action": "crm:export:all",
+      "token": {
+        "aud": "crm-api",
+        "scopes": [
+          "crm:read:accounts"
+        ],
+        "ttl_seconds": 300,
+        "chain": [
+          "alice",
+          "orchestrator",
+          "research-agent"
+        ]
+      }
+    },
+    "decision": {
+      "allow": false,
+      "deny": [
+        "crm:export:all was never delegated"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "action": "crm:read:accounts",
+      "token": {
+        "aud": "crm-api",
+        "scopes": [
+          "crm:read:accounts"
+        ],
+        "ttl_seconds": 300,
+        "chain": [
+          "alice",
+          "orchestrator",
+          "research-agent"
+        ]
+      }
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}

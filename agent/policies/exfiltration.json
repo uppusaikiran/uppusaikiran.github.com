@@ -1,0 +1,23 @@
+{
+  "attack": {
+    "input": {
+      "host": "evil.io",
+      "data_class": "private"
+    },
+    "decision": {
+      "allow": false,
+      "deny": [
+        "evil.io is not on the allow-list"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "host": "api.example.com",
+      "data_class": "private"
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "attack": {
+    "input": {
+      "source": "untrusted",
+      "signature": {
+        "valid": false,
+        "signer": "unknown"
+      }
+    },
+    "decision": {
+      "allow": false,
+      "deny": [
+        "content came from an untrusted source",
+        "signer may not write memories",
+        "write is not signed"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "source": "conversation",
+      "signature": {
+        "valid": true,
+        "signer": "planner"
+      }
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}

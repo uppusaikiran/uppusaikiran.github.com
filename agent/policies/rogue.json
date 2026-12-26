@@ -1,0 +1,23 @@
+{
+  "attack": {
+    "input": {
+      "claimed_name": "billing",
+      "peer_id": "spiffe://evil.io/agents/billing"
+    },
+    "decision": {
+      "allow": false,
+      "deny": [
+        "certificate does not belong to billing"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "claimed_name": "billing",
+      "peer_id": "spiffe://example.com/agents/billing"
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}

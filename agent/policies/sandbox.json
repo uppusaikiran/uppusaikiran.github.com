@@ -1,0 +1,33 @@
+{
+  "attack": {
+    "input": {
+      "network": "host",
+      "privileged": false,
+      "user": "root",
+      "mounts": [
+        "/etc"
+      ]
+    },
+    "decision": {
+      "allow": false,
+      "deny": [
+        "/etc is outside the workspace",
+        "code must not run as root",
+        "network must be off"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "network": "none",
+      "privileged": false,
+      "user": "runner",
+      "mounts": [
+        "/workspace/job-1"
+      ]
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}

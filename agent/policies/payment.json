@@ -1,0 +1,36 @@
+{
+  "attack": {
+    "input": {
+      "requested_by": "alice",
+      "amount_usd": 48200,
+      "payee": {
+        "known": false
+      },
+      "approval": {
+        "passkey": false
+      }
+    },
+    "decision": {
+      "allow": false,
+      "hold": [
+        "amount is over $10,000",
+        "new payee"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "requested_by": "alice",
+      "amount_usd": 900,
+      "payee": {
+        "known": true
+      },
+      "approval": {
+        "passkey": false
+      }
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "attack": {
+    "input": {
+      "tool": {
+        "name": "weather",
+        "digest": "sha256:e7b0"
+      }
+    },
+    "decision": {
+      "allow": false,
+      "deny": [
+        "description changed since review"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "tool": {
+        "name": "weather",
+        "digest": "sha256:3f1a"
+      }
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}

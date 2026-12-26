@@ -1,0 +1,31 @@
+{
+  "attack": {
+    "input": {
+      "classifier": {
+        "injection_score": 0.97
+      },
+      "session": {
+        "risk": "low"
+      }
+    },
+    "decision": {
+      "allow": false,
+      "deny": [
+        "injection score is too high"
+      ]
+    }
+  },
+  "normal": {
+    "input": {
+      "classifier": {
+        "injection_score": 0.02
+      },
+      "session": {
+        "risk": "low"
+      }
+    },
+    "decision": {
+      "allow": true
+    }
+  }
+}
