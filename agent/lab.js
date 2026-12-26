@@ -546,7 +546,7 @@ const press = (buttons, index) => buttons.forEach((button, i) => button.setAttri
     const screens = [...$$(".lab .screen"), $("#footer")];
     if (!wide.matches || screens.some((el) => el.offsetHeight > innerHeight + 2)) return null;
     const tops = screens.map((el) => Math.round(el.getBoundingClientRect().top + scrollY));
-    const ribbons = tops[0] - innerHeight; // the jumbotron's lower half, with the ribbons
+    const ribbons = tops[0] - innerHeight; // only when a short window cannot fit the jumbotron and ribbons
     return [0, ...(ribbons > 60 ? [ribbons] : []), ...tops];
   }
   function glide(to) {
@@ -625,9 +625,12 @@ const press = (buttons, index) => buttons.forEach((button, i) => button.setAttri
 
   // Each screen has its own glow in the sky (lab.css).
   const mood = new IntersectionObserver((entries) => {
-    for (const entry of entries) if (entry.isIntersecting) root.dataset.mood = entry.target.id;
+    for (const entry of entries) if (entry.isIntersecting) root.dataset.mood = entry.target.id === "top" ? "root" : entry.target.id;
   }, { rootMargin: "-50% 0px -50% 0px" });
-  for (const el of [...$$(".lab .screen"), $("#footer"), $("#root")]) mood.observe(el);
+  for (const el of [...$$(".lab .screen"), $("#footer")]) mood.observe(el);
+  // #root has no box of its own, so watch the jumbotron inside it, which React adds later.
+  const app = $("#root"), watchTop = () => { const top = $("#top"); if (top) mood.observe(top); return top; };
+  if (!watchTop()) new MutationObserver((_, watcher) => { if (watchTop()) watcher.disconnect(); }).observe(app, { childList: true, subtree: true });
 
   // The jumbotron and fonts load after this content and push it down, so land on a linked section again.
   if (location.hash) {
@@ -635,7 +638,6 @@ const press = (buttons, index) => buttons.forEach((button, i) => button.setAttri
     for (const type of ["wheel", "keydown", "pointerdown"]) addEventListener(type, () => { touched = true; }, { once: true, passive: true });
     const target = document.getElementById(location.hash.slice(1));
     const settle = () => { if (!touched) (target?.closest(".screen") ?? target)?.scrollIntoView({ behavior: "instant" }); };
-    const app = document.getElementById("root");
     if (app.childElementCount) settle();
     else new MutationObserver((_, watcher) => { watcher.disconnect(); setTimeout(settle, 60); }).observe(app, { childList: true });
     document.fonts.ready.then(() => setTimeout(settle, 400));
