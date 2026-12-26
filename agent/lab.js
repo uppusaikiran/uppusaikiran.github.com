@@ -575,32 +575,33 @@ const press = (buttons, index) => buttons.forEach((button, i) => button.setAttri
     if (to !== undefined) glide(to);
   }
 
-  /* One light flick is one screen. A trackpad keeps sending ever weaker events after the fingers lift, and those must not count.
-     What does count: a pause, a change of direction, a push after the last one had faded, or holding the scroll beyond the move. */
+  /* One flick is one screen. After the fingers lift, a trackpad dips, then coasts for a second or more, and none of that may count.
+     What does count: a real touch after a pause, a change of direction, a push well above the coasting, or holding the scroll. */
   const AGAIN = 300; // the soonest another flick can add a screen
-  let last = 0, side = 0, peak = 0, low = 0, moved = 0, used = false;
+  let last = 0, side = 0, peak = 0, low = Infinity, moved = 0, used = false, recent = [];
   addEventListener("wheel", (event) => {
     if (event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY) || $("dialog[open]") || !stops()) return;
     event.preventDefault();
-    const now = performance.now(), force = Math.abs(event.deltaY) * (event.deltaMode ? 30 : 1), way = Math.sign(event.deltaY);
+    const now = performance.now(), force = Math.abs(event.deltaY) * (event.deltaMode ? 30 : 1), way = Math.sign(event.deltaY), since = now - began;
     if (!way) return;
-    const pushed = low < peak * 0.5 && force > low * 1.3 + 4;
-    if (now - last > 100 || way !== side || pushed) { peak = low = force; moved = 0; used = false; }
+    if (now - last > 150 || way !== side) { recent = []; peak = moved = 0; low = Infinity; used = false; }
     last = now;
     side = way;
-    if (force > peak) peak = low = force;
-    low = Math.min(low, force);
+    recent = [...recent.slice(-3), force];
+    const level = recent.reduce((sum, f) => sum + f, 0) / recent.length; // averaged, so one odd event means nothing
     if (used) {
-      if (now - began < TIME) return;
-      if (force < peak * 0.6) { moved = 0; return; } // coasting
-      moved += force;
-      if (moved < 100) return;
+      if (since < 350) { peak = Math.max(peak, level); return; }
+      low = Math.min(low, level);
+      const pushed = level > low * 1.5 + 6, held = since > 1000 && level > 8 && level > peak * 0.6;
+      if (!pushed && !held) return;
     } else {
-      moved += force;
-      if (moved < 5 || now - began < AGAIN) return;
+      if (force > 2) moved += force; // the last of the coasting is 1 or 2 pixels at a time
+      if (moved < 10 || since < AGAIN) return;
     }
-    moved = 0;
     used = true;
+    peak = level;
+    low = Infinity;
+    moved = 0;
     go(way);
   }, { passive: false });
 
