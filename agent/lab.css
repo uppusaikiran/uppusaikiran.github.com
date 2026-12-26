@@ -43,6 +43,16 @@ html::-webkit-scrollbar { display: none; }
     .mail { font-size: 1.125rem; }
   }
 }
+/* The watchtower's lamp: dark until the page settles on the footer, then it strikes and the beam sweeps across (sky.js sets the place and .lit). */
+#lamp { position: absolute; left: var(--lamp-x); top: var(--lamp-y); z-index: -1; width: 0; height: 0;
+  i { position: absolute; left: 0; top: calc(var(--lamp-reach) * -.075); width: var(--lamp-reach); height: calc(var(--lamp-reach) * .15); opacity: 0; background: linear-gradient(to right, #ffe2a080, #ffe2a029 35%, transparent); clip-path: polygon(0 50%, 100% 0, 100% 100%); transform: rotate(-.42rad); transform-origin: 0 50%; will-change: transform, opacity; transition: opacity .3s; animation: sweep 9s ease-in-out infinite alternate paused; }
+  b { position: absolute; left: calc(var(--lamp-tall) * -.091); top: calc(var(--lamp-tall) * -.04); width: calc(var(--lamp-tall) * .182); height: calc(var(--lamp-tall) * .08); opacity: 0; background: #ffd98a; box-shadow: 0 0 .75rem #ffd98a80; transition: opacity .3s; }
+}
+#footer.lit #lamp i { opacity: 1; transition: opacity 1.4s .75s; animation-play-state: running; }
+#footer.lit #lamp b { opacity: 1; animation: strike .7s .2s backwards; }
+@keyframes sweep { from { transform: rotate(-.8rad); } to { transform: rotate(-.04rad); } }
+@keyframes strike { 0%, 30% { opacity: 0; } 12%, 45% { opacity: .75; } 60% { opacity: .2; } 100% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #footer #lamp :is(i, b) { animation: none; transition: none; } }
 /* Mouse, trackpad and keys glide one screen at a time (lab.js). Touch screens use the browser's own snapping. */
 @media (min-width: 40.01rem) and (pointer: coarse) {
   html { scroll-snap-type: y proximity; }

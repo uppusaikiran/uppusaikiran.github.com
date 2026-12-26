@@ -55,7 +55,7 @@
     s.fillRect(t.x - half * 1.25, top + t.tall * 0.24, half * 2.5, t.tall * 0.05);
     s.fillRect(t.x - half, top + t.tall * 0.05, half * 2, t.tall * 0.2);
     s.beginPath(); s.moveTo(t.x - half * 1.3, top + t.tall * 0.06); s.lineTo(t.x, top - t.tall * 0.09); s.lineTo(t.x + half * 1.3, top + t.tall * 0.06); s.fill();
-    s.fillStyle = "#ffd98a"; s.fillRect(t.x - half * 0.7, top + t.tall * 0.1, half * 1.4, t.tall * 0.08);
+    s.fillStyle = "#1a2342"; s.fillRect(t.x - half * 0.7, top + t.tall * 0.1, half * 1.4, t.tall * 0.08);
   }
   function paintSky() {
     fill(s, w, h, DAWN);
@@ -146,11 +146,6 @@
   }
   function paint() {
     c.clearRect(0, 0, w, h);
-    // The watchtower's searchlight.
-    const t = tower(), lamp = t.foot - t.tall * 0.86, aim = -0.42 + Math.sin(clock * 0.35) * 0.38, reach = Math.max(w, h) * 0.85;
-    const beam = c.createRadialGradient(t.x, lamp, 0, t.x, lamp, reach);
-    beam.addColorStop(0, "rgba(255,226,160,.5)"); beam.addColorStop(0.35, "rgba(255,226,160,.16)"); beam.addColorStop(1, "rgba(255,226,160,0)");
-    c.fillStyle = beam; c.beginPath(); c.moveTo(t.x, lamp); c.arc(t.x, lamp, reach, aim - 0.075, aim + 0.075); c.fill();
     for (const [tone, ink] of [[0, "#071029"], [1, "#fff1cf"]]) {
       c.fillStyle = ink; c.beginPath();
       for (const a of agents) {
@@ -198,7 +193,21 @@
     const scale = Math.min(devicePixelRatio || 1, 2);
     for (const [canvas, ctx] of [[sky, s], [front, c]]) { canvas.width = w * scale; canvas.height = h * scale; ctx.setTransform(scale, 0, 0, scale, 0, 0); }
     paintSky(); gather(); paint();
+    // The lamp and its beam are elements placed on the painted tower (lab.css).
+    const t = tower();
+    for (const [name, size] of [["x", t.x], ["y", t.foot - t.tall * 0.86], ["tall", t.tall], ["reach", Math.max(w, h) * 0.85]]) footer.style.setProperty(`--lamp-${name}`, `${size}px`);
+    handOver();
   }
+
+  // One set of lights at a time: the searchlights behind the labs fade as the footer comes in, then the tower's lamp comes on once the page has stopped.
+  const root = document.documentElement, watch = document.querySelector("#watch");
+  function handOver() {
+    const top = footer.getBoundingClientRect().top;
+    watch.style.opacity = Math.min(Math.max((top / innerHeight - 0.4) / 0.55, 0), 1);
+    footer.classList.toggle("lit", w > 0 && !root.classList.contains("moving") && top + tower().foot - tower().tall < innerHeight * 0.8);
+  }
+  addEventListener("scroll", handOver, { passive: true });
+  new MutationObserver(handOver).observe(root, { attributeFilter: ["class"] });
 
   // The night sky stays still behind everything, so it is drawn once per window size.
   const night = document.querySelector("#night");
